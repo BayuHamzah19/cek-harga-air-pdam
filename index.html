@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirCek - Cek Pemakaian Air PDAM Anda</title>
+    <meta name="description"
+        content="Cara mudah dan cepat cek pemakaian air PDAM, estimasi biaya, dan prediksi bulan depan.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons (Ringan via CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Home Section -->
+        <section id="home-section" class="screen active">
+            <div class="hero">
+                <div class="icon-wrapper">
+                    <i class="fas fa-droplet water-icon-large"></i>
+                </div>
+                <h1>AirCek</h1>
+                <p class="tagline">Cek Pemakaian Air PDAM Anda</p>
+                <p class="subtitle">Masukkan angka meter air bulan lalu dan bulan ini untuk mengetahui jumlah pemakaian
+                    dan perkiraan biaya.</p>
+
+                <div class="how-to-card">
+                    <h3><i class="fas fa-info-circle"></i> Cara Menggunakan:</h3>
+                    <ol>
+                        <li>Lihat angka meter air di rumah Anda.</li>
+                        <li>Catat angka bulan lalu dan bulan ini.</li>
+                        <li>Masukkan angkanya ke dalam kolom.</li>
+                        <li>Tekan tombol "Hitung Sekarang".</li>
+                    </ol>
+                </div>
+
+                <button id="btn-start" class="btn-primary-large pulse-animation">
+                    Mulai Cek Sekarang <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Input Section -->
+        <section id="input-section" class="screen">
+            <nav class="nav-header">
+                <button class="btn-back" onclick="showScreen('home-section')">
+                    <i class="fas fa-chevron-left"></i> Kembali
+                </button>
+                <h2>Input Data Meter</h2>
+            </nav>
+
+            <div class="form-container">
+                <div class="input-group">
+                    <label for="meter-last">Angka Meter Bulan Lalu</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-history"></i>
+                        <input type="number" id="meter-last" placeholder="Contoh: 1250" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="meter-now">Angka Meter Bulan Ini</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-faucet-drip"></i>
+                        <input type="number" id="meter-now" placeholder="Contoh: 1265" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="rate">Tarif per m³ (Rupiah)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-tag"></i>
+                        <input type="number" id="rate" value="3000" placeholder="Contoh: 3000" inputmode="numeric">
+                    </div>
+                </div>
+
+                <p class="info-text">
+                    <i class="fas fa-lightbulb"></i> Tips: Cek tagihan bulan lalu untuk melihat tarif yang berlaku.
+                </p>
+
+                <button id="btn-calculate" class="btn-primary-large">
+                    Hitung Sekarang <i class="fas fa-calculator"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Result Section -->
+        <section id="result-section" class="screen">
+            <nav class="nav-header">
+                <h2>Hasil Perhitungan</h2>
+            </nav>
+
+            <div class="result-card">
+                <div class="warning-alert hide" id="usage-alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Pemakaian bulan ini lebih tinggi dari biasanya. Periksa kemungkinan kebocoran.</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="label">Air yang terpakai:</span>
+                    <span class="value main-value" id="res-usage">15 m³</span>
+                    <p class="formula" id="res-usage-formula">Meter sekarang dikurangi meter lalu = 15 m³</p>
+                </div>
+
+                <hr>
+
+                <div class="result-item">
+                    <span class="label">Kira-kira bayarnya:</span>
+                    <span class="value" id="res-cost">Rp 45.000</span>
+                    <p class="formula" id="res-cost-formula">Jumlah air x Harga per meter = Rp 45.000</p>
+                </div>
+
+                <div class="result-item">
+                    <span class="label">Total yang perlu disiapkan:</span>
+                    <span class="total-value" id="res-total">Rp 45.000</span>
+                </div>
+
+                <div class="prediction-box" id="prediction-box">
+                    <div class="prediction-content">
+                        <i class="fas fa-magic prediction-icon"></i>
+                        <div>
+                            <span class="label">Ramalan buat bulan depan:</span>
+                            <span class="prediction-value" id="res-prediction">18 m³</span>
+                        </div>
+                    </div>
+                    <p class="formula">Dihitung otomatis dari pemakaian bulan lalu.</p>
+                </div>
+
+                <p class="disclaimer">
+                    <i class="fas fa-info-circle"></i> Ini cuma perkiraan saja ya Pak/Bu. Tetap bayar sesuai kertas
+                    tagihan asli dari PDAM.
+                </p>
+
+                <div class="history-section">
+                    <h3><i class="fas fa-chart-line"></i> Riwayat & Grafik</h3>
+                    <div class="chart-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+
+                <button class="btn-primary-large" id="btn-print" style="margin-top: 20px; background: #334155;">
+                    <i class="fas fa-print"></i> Cetak Hasil (Kertas)
+                </button>
+
+                <button class="btn-secondary" onclick="showScreen('input-section')">
+                    <i class="fas fa-redo"></i> Hitung Lagi
+                </button>
+                <button class="btn-text" onclick="showScreen('home-section')">
+                    Ke Halaman Utama
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
